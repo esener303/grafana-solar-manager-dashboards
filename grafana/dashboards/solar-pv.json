@@ -1,0 +1,1518 @@
+{
+  "uid": "solar-pv",
+  "title": "☀️ Solar Manager · PV & Forecast",
+  "description": "PV production history, inverter, year-over-year and forecast accuracy",
+  "tags": [
+    "solar",
+    "solar-manager",
+    "pv",
+    "forecast"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-14d",
+    "to": "now+2d"
+  },
+  "refresh": "15m",
+  "fiscalYearStartMonth": 0,
+  "weekStart": "monday",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Solar dashboards",
+      "type": "dashboards",
+      "tags": [
+        "solar-manager"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "external link"
+    },
+    {
+      "title": "Solar Manager web",
+      "type": "link",
+      "url": "https://web.solar-manager.ch/overview",
+      "targetBlank": true,
+      "icon": "external link"
+    }
+  ],
+  "panels": [
+    {
+      "type": "row",
+      "title": "☀️ Lifetime & period",
+      "id": 1,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Inverter lifetime yield",
+      "description": "Inverter lifetime energy counter",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT e_wh_total/1e6 FROM device_data WHERE device_id = (SELECT device_id FROM devices WHERE device_type = 'inverter' LIMIT 1)\n        AND e_wh_total IS NOT NULL ORDER BY t DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "mwatth",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#d28e05"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Production (period)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum(prod_kwh) FROM gw_daily WHERE $__timeFilter(day)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "kwatth",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#d28e05"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Best day (period)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT max(prod_kwh) FROM gw_daily WHERE $__timeFilter(day)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "kwatth",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#d28e05"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Peak power (period)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT max(p_w) FROM gw_data WHERE $__timeFilter(t)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "watt",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#d28e05"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Production this year",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum(prod_kwh) FROM gw_daily\n        WHERE day >= date_trunc('year', now() AT TIME ZONE 'Europe/Zurich') AT TIME ZONE 'Europe/Zurich'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "kwatth",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#d28e05"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Forecast accuracy (period)",
+      "description": "100 − weighted absolute error of the day-ahead forecast (needs a few days of collected forecasts)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH a AS (SELECT time_bucket('1 day', t, 'Europe/Zurich') d, sum(p_wh)/1000 act FROM gw_data\n                   WHERE $__timeFilter(t) GROUP BY 1),\n             f AS (SELECT time_bucket('1 day', t, 'Europe/Zurich') d, sum(p_w)*0.25/1000 fc FROM forecast_first\n                   WHERE $__timeFilter(t) AND t < now() GROUP BY 1)\n        SELECT 100 - 100 * sum(abs(fc - act)) / nullif(sum(act),0) FROM a JOIN f USING (d)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "percent",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#eb6263",
+                "value": null
+              },
+              {
+                "color": "#d28e05",
+                "value": 30
+              },
+              {
+                "color": "#0aac23",
+                "value": 60
+              }
+            ]
+          },
+          "noValue": "collecting…"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "row",
+      "title": "🔮 Forecast",
+      "id": 8,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "trend",
+      "title": "PV forecast – next 48 h",
+      "description": "Expected PV power with min/max band (15-min), past 12 h actuals overlaid. Independent of the time picker.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT extract(epoch FROM coalesce(f.t, a.t)) * 1000 AS \"Time\", f.p_w AS \"Forecast\", f.p_w_min AS \"min\",\n               f.p_w_max AS \"max\", a.p_w AS \"PV actual\"\n        FROM (SELECT t, p_w, p_w_min, p_w_max FROM forecast\n              WHERE t >= now() - interval '12 hours' AND t <= now() + interval '48 hours') f\n        FULL OUTER JOIN (SELECT t, p_w FROM gw_data WHERE t >= now() - interval '12 hours') a USING (t)\n        ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "lineInterpolation": "smooth"
+          },
+          "unit": "watt",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Forecast"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PV actual"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:ddd HH:mm"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Forecast"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PV actual"
+            },
+            "properties": [
+              {
+                "id": "custom.fillOpacity",
+                "value": 20
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max"
+            },
+            "properties": [
+              {
+                "id": "custom.fillBelowTo",
+                "value": "min"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 18
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "min"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Time",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 16,
+        "h": 9
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Daily forecast (kWh)",
+      "description": "Forecast energy per upcoming day with low/high scenario",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(time_bucket('1 day', t, 'Europe/Zurich') AT TIME ZONE 'Europe/Zurich', 'Dy DD.MM') AS \"Day\",\n               sum(p_w)*0.25/1000 AS \"Forecast\", sum(p_w_min)*0.25/1000 AS \"Low\", sum(p_w_max)*0.25/1000 AS \"High\"\n        FROM forecast WHERE t >= date_trunc('day', now() AT TIME ZONE 'Europe/Zurich') AT TIME ZONE 'Europe/Zurich'\n        GROUP BY time_bucket('1 day', t, 'Europe/Zurich') , 1 ORDER BY time_bucket('1 day', t, 'Europe/Zurich')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "axisSoftMin": 0,
+            "axisBorderShow": false
+          },
+          "unit": "kwatth",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Forecast"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "High"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "barWidth": 0.82,
+        "groupWidth": 0.75,
+        "stacking": "none",
+        "showValue": "auto",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "xField": null,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "fullHighlight": false
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 16,
+        "y": 6,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Day-ahead forecast vs actual (daily)",
+      "description": "Forecast as first published ≥12 h ahead vs measured production. Fills up as the collector runs.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 day', t, 'Europe/Zurich') AS time, sum(p_wh)/1000 AS \"PV actual\" FROM gw_data WHERE $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 day', t, 'Europe/Zurich') AS time, sum(p_w)*0.25/1000 AS \"Day-ahead forecast\" FROM forecast_first WHERE $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "kwatth",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PV actual"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Day-ahead forecast"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "📈 Production history",
+      "id": 12,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "PV power",
+      "description": "Average and peak PV power per interval",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(t, $__interval), avg(p_w) AS \"PV production\", max(p_w) AS \"Peak\" FROM gw_data WHERE $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 25,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "watt",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PV production"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 16,
+        "h": 9
+      }
+    },
+    {
+      "type": "trend",
+      "title": "Cumulative production by year",
+      "description": "Running total of PV production through each calendar year",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT extract(doy FROM day AT TIME ZONE 'Europe/Zurich') AS \"Day of year\",\n  CASE WHEN count(*) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2023) > 0 THEN sum(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2023)) OVER (ORDER BY extract(doy FROM day AT TIME ZONE 'Europe/Zurich')) END AS \"2023\",\n  CASE WHEN count(*) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2024) > 0 THEN sum(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2024)) OVER (ORDER BY extract(doy FROM day AT TIME ZONE 'Europe/Zurich')) END AS \"2024\",\n  CASE WHEN count(*) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2025) > 0 THEN sum(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2025)) OVER (ORDER BY extract(doy FROM day AT TIME ZONE 'Europe/Zurich')) END AS \"2025\",\n  CASE WHEN count(*) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2026) > 0 THEN sum(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2026)) OVER (ORDER BY extract(doy FROM day AT TIME ZONE 'Europe/Zurich')) END AS \"2026\"\nFROM gw_daily GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "kwatth",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2023"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2024"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2025"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2026"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Day of year"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Day of year",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 16,
+        "y": 24,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "type": "table",
+      "title": "Production matrix (kWh per month)",
+      "description": "Each cell coloured by magnitude",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(day AT TIME ZONE 'Europe/Zurich', 'MM Mon') AS \"Month\",\n  round(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2023)::numeric, 0) AS \"2023\",\n  round(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2024)::numeric, 0) AS \"2024\",\n  round(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2025)::numeric, 0) AS \"2025\",\n  round(sum(prod_kwh) FILTER (WHERE extract(year FROM day AT TIME ZONE 'Europe/Zurich') = 2026)::numeric, 0) AS \"2026\"\nFROM gw_daily GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^20\\d\\d$"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-blues"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "suffix: kWh"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false
+        }
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 13
+      }
+    },
+    {
+      "type": "heatmap",
+      "title": "PV heatmap (avg kW, day × hour)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 day', t, 'Europe/Zurich') AS time,\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 0) AS \"0\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 1) AS \"1\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 2) AS \"2\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 3) AS \"3\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 4) AS \"4\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 5) AS \"5\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 6) AS \"6\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 7) AS \"7\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 8) AS \"8\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 9) AS \"9\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 10) AS \"10\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 11) AS \"11\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 12) AS \"12\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 13) AS \"13\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 14) AS \"14\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 15) AS \"15\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 16) AS \"16\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 17) AS \"17\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 18) AS \"18\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 19) AS \"19\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 20) AS \"20\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 21) AS \"21\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 22) AS \"22\",\n  avg(p_w/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 23) AS \"23\"\nFROM gw_data WHERE $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          },
+          "unit": "kwatt"
+        },
+        "overrides": []
+      },
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "rowsFrame": {
+          "layout": "le"
+        },
+        "color": {
+          "mode": "scheme",
+          "scheme": "YlOrBr",
+          "steps": 64,
+          "reverse": false,
+          "exponent": 0.5,
+          "fill": "dark-orange",
+          "scale": "exponential"
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "axisLabel": "Hour of day",
+          "unit": "",
+          "reverse": false
+        },
+        "cellValues": {
+          "unit": "kwatt",
+          "decimals": 2
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false,
+          "showColorScale": true
+        },
+        "legend": {
+          "show": true
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "filterValues": {
+          "le": 1e-09
+        },
+        "showValue": "never"
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 13
+      }
+    },
+    {
+      "type": "row",
+      "title": "⚙️ Inverter",
+      "id": 17,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Inverter power & production limit",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(t, $__interval), avg(power) AS \"Inverter power\" FROM device_data WHERE device_id = (SELECT device_id FROM devices WHERE device_type = 'inverter' LIMIT 1) AND $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 25,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "watt",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Inverter power"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 16,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Inverter power limit (target %)",
+      "description": "Below 100 % means Solar Manager was curtailing the inverter",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(t, $__interval), min(target_percent) AS \"Target %\" FROM device_data WHERE device_id = (SELECT device_id FROM devices WHERE device_type = 'inverter' LIMIT 1) AND $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "max": 105
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Target %"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 19,
+      "gridPos": {
+        "x": 16,
+        "y": 47,
+        "w": 8,
+        "h": 8
+      }
+    }
+  ]
+}

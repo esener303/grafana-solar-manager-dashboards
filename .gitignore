@@ -1,0 +1,11 @@
+# secrets
+.env
+# raw API dumps (contain plant IDs / personal data)
+explore/
+# local exports (unredacted screenshots, PDFs)
+exports/
+# local tooling
+.claude/
+__pycache__/
+*.pyc
+.DS_Store

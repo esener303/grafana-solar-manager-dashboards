@@ -1,0 +1,39 @@
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: solar
+      POSTGRES_USER: solar
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      TZ: Europe/Zurich
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+      - ./db/functions.sql:/docker-entrypoint-initdb.d/20-functions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solar -d solar"]
+      interval: 5s
+      retries: 20
+
+  collector:
+    build: ./collector
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      SM_API_KEY: ${SM_API_KEY}
+      SM_ID: ${SM_ID}
+      PG_DSN: postgresql://solar:${PG_PASSWORD}@timescaledb:5432/solar
+      LIVE_INTERVAL: "10"
+      SM_LOCAL_URL: ${SM_LOCAL_URL:-}
+      SM_LOCAL_KEY: ${SM_LOCAL_KEY:-}
+      RANGE_INTERVAL: "300"
+      FORECAST_INTERVAL: "900"
+      INFO_INTERVAL: "1800"
+
+volumes:
+  pgdata:

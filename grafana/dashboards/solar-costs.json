@@ -1,0 +1,1478 @@
+{
+  "uid": "solar-costs",
+  "title": "💰 Solar Manager · Grid & Costs",
+  "description": "Grid cost at a configurable tariff, feed-in revenue and PV savings",
+  "tags": [
+    "solar",
+    "solar-manager",
+    "costs",
+    "grid"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-1y",
+    "to": "now"
+  },
+  "refresh": "15m",
+  "fiscalYearStartMonth": 0,
+  "weekStart": "monday",
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "energy_summer",
+        "label": "Energie Sommer (CHF/kWh)",
+        "query": "0.117",
+        "current": {
+          "text": "0.117",
+          "value": "0.117"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "0.117",
+            "value": "0.117"
+          }
+        ],
+        "hide": 0,
+        "description": "01.04.–30.09., excl. MWST"
+      },
+      {
+        "type": "textbox",
+        "name": "energy_winter",
+        "label": "Energie Winter (CHF/kWh)",
+        "query": "0.147",
+        "current": {
+          "text": "0.147",
+          "value": "0.147"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "0.147",
+            "value": "0.147"
+          }
+        ],
+        "hide": 0,
+        "description": "01.10.–31.03., excl. MWST"
+      },
+      {
+        "type": "textbox",
+        "name": "grid_fee",
+        "label": "Netznutzung (CHF/kWh)",
+        "query": "0.072",
+        "current": {
+          "text": "0.072",
+          "value": "0.072"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "0.072",
+            "value": "0.072"
+          }
+        ],
+        "hide": 0,
+        "description": "excl. MWST"
+      },
+      {
+        "type": "textbox",
+        "name": "levies",
+        "label": "Abgaben (CHF/kWh)",
+        "query": "0.0368",
+        "current": {
+          "text": "0.0368",
+          "value": "0.0368"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "0.0368",
+            "value": "0.0368"
+          }
+        ],
+        "hide": 0,
+        "description": "Gemeinde 0.65 + Pronovo 2.30 + Swissgrid SDL 0.27 + Stromreserve 0.41 + Solidarisierte Kosten 0.05 Rp."
+      },
+      {
+        "type": "textbox",
+        "name": "fixed_month",
+        "label": "Grund- + Messpreis (CHF/Mt)",
+        "query": "9.00",
+        "current": {
+          "text": "9.00",
+          "value": "9.00"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "9.00",
+            "value": "9.00"
+          }
+        ],
+        "hide": 0,
+        "description": "Grundpreis 3.00 + Messtarif 6.00, excl. MWST"
+      },
+      {
+        "type": "textbox",
+        "name": "price_feedin",
+        "label": "Rücklieferung (CHF/kWh)",
+        "query": "0.10",
+        "current": {
+          "text": "0.10",
+          "value": "0.10"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "0.10",
+            "value": "0.10"
+          }
+        ],
+        "hide": 0,
+        "description": "Check your utility's feed-in tariff (Einspeisevergütung)"
+      },
+      {
+        "type": "custom",
+        "name": "vat",
+        "label": "MWST",
+        "query": "inkl. 8.1 % : 1.081, exkl. : 1",
+        "current": {
+          "text": "inkl. 8.1 %",
+          "value": "1.081"
+        },
+        "options": [
+          {
+            "text": "inkl. 8.1 %",
+            "value": "1.081",
+            "selected": true
+          },
+          {
+            "text": "exkl.",
+            "value": "1",
+            "selected": false
+          }
+        ],
+        "hide": 0,
+        "description": "Apply Swiss VAT to purchase costs (feed-in revenue is shown without VAT)"
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Solar dashboards",
+      "type": "dashboards",
+      "tags": [
+        "solar-manager"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "external link"
+    },
+    {
+      "title": "Solar Manager web",
+      "type": "link",
+      "url": "https://web.solar-manager.ch/overview",
+      "targetBlank": true,
+      "icon": "external link"
+    }
+  ],
+  "panels": [
+    {
+      "type": "text",
+      "title": "ℹ️ Tarif & Messbereich",
+      "options": {
+        "mode": "markdown",
+        "content": "Example single-rate tariff (**edit the variables above** to match your utility): Energie 11.70 Rp. summer (Apr–Sep) / 14.70 Rp. winter (Oct–Mar), Netznutzung 7.20 Rp., Abgaben 3.68 Rp., fixed 9.00 CHF/month – all excl. MWST; no HT/NT split. ⚠️ Costs are computed from the grid meter connected to Solar Manager. If that meter measures a whole building (e.g. a ZEV/EVG), these figures are the **building-level** grid cost, not an individual unit's bill."
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      }
+    },
+    {
+      "type": "row",
+      "title": "💰 Selected period",
+      "id": 2,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Grid bill",
+      "description": "Energie + Netz + Abgaben + fixed charges",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: CHF",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e76624"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Feed-in revenue",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum(export_kwh * $price_feedin) FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: CHF",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00a888"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 4,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Net energy cost",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) - sum(export_kwh * $price_feedin) FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: CHF",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Saved by PV",
+      "description": "Self-consumed PV valued at the full variable tariff (Energie + Netz + Abgaben)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum(greatest(cons_kwh - import_kwh, 0) * (e_price + $grid_fee + $levies) * $vat) FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: CHF",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e24d8b"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Total PV benefit",
+      "description": "Savings + feed-in revenue",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum(greatest(cons_kwh - import_kwh, 0) * (e_price + $grid_fee + $levies) * $vat) + sum(export_kwh * $price_feedin) FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: CHF",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#d28e05"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Effective price",
+      "description": "Grid bill ÷ imported kWh, including fixed charges",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT 100 * sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) / nullif(sum(import_kwh), 0) FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: Rp./kWh",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e76624"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 20,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "row",
+      "title": "📆 Costs over time",
+      "id": 9,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Daily grid cost by component (feed-in ↓)",
+      "description": "Stacked purchase cost per day; feed-in revenue drawn below the axis",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT day AS time, import_kwh * e_price * $vat AS \"Energie\", import_kwh * $grid_fee * $vat AS \"Netznutzung\", import_kwh * $levies * $vat AS \"Abgaben\",\n                   $fixed_month / dim * $vat AS \"Grund-/Messpreis\", export_kwh * $price_feedin AS \"Rücklieferung\" FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "suffix: CHF",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Energie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Netznutzung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Abgaben"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Grund-/Messpreis"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rücklieferung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rücklieferung"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rücklieferung"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "B"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 16,
+        "h": 9
+      }
+    },
+    {
+      "type": "piechart",
+      "title": "Bill breakdown",
+      "description": "Share of each component in the grid bill",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT sum(import_kwh * e_price * $vat) AS \"Energie\", sum(import_kwh * $grid_fee * $vat) AS \"Netznutzung\", sum(import_kwh * $levies * $vat) AS \"Abgaben\",\n                   sum($fixed_month / dim * $vat) AS \"Grund-/Messpreis\" FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "suffix: CHF",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Energie"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Netznutzung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Abgaben"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Grund-/Messpreis"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rücklieferung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value",
+            "percent"
+          ],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 16,
+        "y": 10,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "type": "table",
+      "title": "Quarterly bill estimate",
+      "description": "Building-level, compare with the invoice structure. Uses the selected time range.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(date_trunc('quarter', day AT TIME ZONE 'Europe/Zurich'), 'YYYY-\"Q\"Q') AS \"Quarter\",\n               round(sum(import_kwh)::numeric, 0) AS \"Import kWh\",\n               sum(import_kwh * e_price * $vat) AS \"Energie\", sum(import_kwh * $grid_fee * $vat) AS \"Netznutzung\", sum(import_kwh * $levies * $vat) AS \"Abgaben\", sum($fixed_month / dim * $vat) AS \"Fixed\",\n               sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) AS \"Bill\", round(sum(export_kwh)::numeric, 0) AS \"Feed-in kWh\", sum(export_kwh * $price_feedin) AS \"Feed-in CHF\",\n               sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) - sum(export_kwh * $price_feedin) AS \"Net\", sum(greatest(cons_kwh - import_kwh, 0) * (e_price + $grid_fee + $levies) * $vat) AS \"Saved by PV\"\n        FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x GROUP BY 1 ORDER BY 1 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Energie|Netz|Abgaben|Fix|Bill|Feed-in CHF|Net|Saved).*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: CHF"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false
+        }
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "type": "table",
+      "title": "Monthly bill estimate",
+      "description": "Uses the selected time range",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(date_trunc('month', day AT TIME ZONE 'Europe/Zurich'), 'YYYY-MM') AS \"Month\",\n               round(sum(import_kwh)::numeric, 0) AS \"Import kWh\",\n               sum(import_kwh * e_price * $vat) AS \"Energie\", sum(import_kwh * $grid_fee * $vat) AS \"Netznutzung\", sum(import_kwh * $levies * $vat) AS \"Abgaben\", sum($fixed_month / dim * $vat) AS \"Fixed\",\n               sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) AS \"Bill\", round(sum(export_kwh)::numeric, 0) AS \"Feed-in kWh\", sum(export_kwh * $price_feedin) AS \"Feed-in CHF\",\n               sum((import_kwh * e_price * $vat + import_kwh * $grid_fee * $vat + import_kwh * $levies * $vat + $fixed_month / dim * $vat)) - sum(export_kwh * $price_feedin) AS \"Net\", sum(greatest(cons_kwh - import_kwh, 0) * (e_price + $grid_fee + $levies) * $vat) AS \"Saved by PV\"\n        FROM (SELECT day, import_kwh, export_kwh, cons_kwh, prod_kwh,\n          CASE WHEN extract(month FROM day AT TIME ZONE 'Europe/Zurich') BETWEEN 4 AND 9 THEN $energy_summer ELSE $energy_winter END AS e_price,\n          extract(day FROM date_trunc('month', day AT TIME ZONE 'Europe/Zurich') + interval '1 month - 1 day') AS dim\n        FROM gw_daily WHERE $__timeFilter(day)) x GROUP BY 1 ORDER BY 1 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Energie|Netz|Abgaben|Fix|Bill|Feed-in CHF|Net|Saved).*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: CHF"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false
+        }
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "type": "row",
+      "title": "🔌 Grid",
+      "id": 14,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Net grid power (import ↑ / feed-in ↓)",
+      "description": "5-min average grid power",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT t AS time, i_wh*12 AS \"Grid import\", e_wh*12 AS \"Feed-in\" FROM gw_data WHERE $__timeFilter(t) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 30,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "smooth",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "watt",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Grid import"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed-in"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feed-in"
+            },
+            "properties": [
+              {
+                "id": "custom.transform",
+                "value": "negative-Y"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 16,
+        "h": 9
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Monthly peak grid demand",
+      "description": "Relevant for power-based (kW) grid tariffs",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(time_bucket('1 month', t, 'Europe/Zurich') AT TIME ZONE 'Europe/Zurich', 'YYYY-MM') AS \"Month\",\n               max(i_wh*12)/1000 AS \"Peak import (5-min avg)\"\n        FROM gw_data WHERE $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "axisSoftMin": 0,
+            "axisBorderShow": false
+          },
+          "unit": "kwatt",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak import (5-min avg)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "barWidth": 0.82,
+        "groupWidth": 0.75,
+        "stacking": "none",
+        "showValue": "never",
+        "xTickLabelRotation": -45,
+        "xTickLabelSpacing": 0,
+        "xField": null,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "fullHighlight": false
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 16,
+        "y": 38,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "type": "heatmap",
+      "title": "Grid import heatmap (avg kW, day × hour)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 day', t, 'Europe/Zurich') AS time,\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 0) AS \"0\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 1) AS \"1\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 2) AS \"2\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 3) AS \"3\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 4) AS \"4\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 5) AS \"5\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 6) AS \"6\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 7) AS \"7\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 8) AS \"8\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 9) AS \"9\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 10) AS \"10\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 11) AS \"11\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 12) AS \"12\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 13) AS \"13\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 14) AS \"14\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 15) AS \"15\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 16) AS \"16\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 17) AS \"17\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 18) AS \"18\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 19) AS \"19\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 20) AS \"20\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 21) AS \"21\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 22) AS \"22\",\n  avg(i_wh*12/1000) FILTER (WHERE extract(hour FROM (t AT TIME ZONE 'Europe/Zurich')) = 23) AS \"23\"\nFROM gw_data WHERE $__timeFilter(t) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          },
+          "unit": "kwatt"
+        },
+        "overrides": []
+      },
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "rowsFrame": {
+          "layout": "le"
+        },
+        "color": {
+          "mode": "scheme",
+          "scheme": "Oranges",
+          "steps": 64,
+          "reverse": false,
+          "exponent": 0.5,
+          "fill": "dark-orange",
+          "scale": "exponential"
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "axisLabel": "Hour of day",
+          "unit": "",
+          "reverse": false
+        },
+        "cellValues": {
+          "unit": "kwatt",
+          "decimals": 2
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false,
+          "showColorScale": true
+        },
+        "legend": {
+          "show": true
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "filterValues": {
+          "le": 1e-09
+        },
+        "showValue": "never"
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Smart meter counters",
+      "description": "Lifetime register readings of the energy meter",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "solar-tsdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "solar-tsdb"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 day', d.t) AS time, max(d.i_wh_total)/1000 AS \"Meter import\", max(d.e_wh_total)/1000 AS \"Meter export\"\n           FROM device_data d JOIN devices v USING (device_id) WHERE v.device_type = 'smart-meter' AND $__timeFilter(d.t)\n           GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "lineInterpolation": "linear",
+            "spanNulls": 900000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "kwatth",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Meter import"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Meter export"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 10
+      }
+    }
+  ]
+}

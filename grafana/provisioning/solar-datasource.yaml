@@ -1,0 +1,16 @@
+# Grafana datasource for the dashboards (uid must stay "solar-tsdb").
+# Copy into Grafana's provisioning/datasources/ directory, or create the same datasource in the UI.
+apiVersion: 1
+datasources:
+  - name: Solar TimescaleDB
+    uid: solar-tsdb
+    type: grafana-postgresql-datasource
+    url: localhost:5433
+    user: grafana
+    jsonData:
+      database: solar
+      sslmode: disable
+      timescaledb: true
+      postgresVersion: 1600
+    secureJsonData:
+      password: grafana
