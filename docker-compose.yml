@@ -1,6 +1,7 @@
 services:
   timescaledb:
-    image: timescale/timescaledb:latest-pg16
+    # Pinned: a TimescaleDB upgrade needs `ALTER EXTENSION timescaledb UPDATE`, so bump this deliberately.
+    image: timescale/timescaledb:2.32.1-pg16
     restart: unless-stopped
     environment:
       POSTGRES_DB: solar
@@ -18,12 +19,27 @@ services:
       interval: 5s
       retries: 20
 
+  # One-shot: re-applies the (idempotent) schema on every `docker compose up`, so changes to db/*.sql
+  # also reach an existing database (docker-entrypoint-initdb.d only runs on an empty volume).
+  migrate:
+    image: timescale/timescaledb:2.32.1-pg16
+    restart: "no"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${PG_PASSWORD}
+    volumes:
+      - ./db:/db:ro
+    entrypoint: ["psql", "-v", "ON_ERROR_STOP=1", "-q", "-o", "/dev/null", "-h", "timescaledb", "-U", "solar", "-d", "solar",
+                 "-f", "/db/init.sql", "-f", "/db/functions.sql"]
+
   collector:
     build: ./collector
     restart: unless-stopped
     depends_on:
-      timescaledb:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       SM_API_KEY: ${SM_API_KEY}
       SM_ID: ${SM_ID}

@@ -25,7 +25,7 @@ Solar Manager API ──► collector (Docker, Python) ──► TimescaleDB (Do
 | `live`, `live_device` | `/v3/users/{smId}/data/stream` | 10 s | compressed after 2 d, kept 90 d |
 | `gw_data` | `/v3/users/{smId}/data/range?interval=300` | 5 min | backfilled from installation date |
 | `device_data` | `/v3/devices/{id}/data/range?interval=300` | 5 min | per device incl. lifetime meter counters |
-| `forecast` / `forecast_first` | `/v3/users/{smId}/data/forecast` | 15 min | latest + day-ahead snapshot (accuracy) |
+| `forecast` / `forecast_first` | `/v3/users/{smId}/data/forecast` | 15 min | latest + day-ahead snapshot (first value ≤ 24 h ahead, for accuracy) |
 | `devices`, `gateway_status`, `overview` | `/v1/info/sensors`, `/v1/info/gateway`, `/v1/users`, `/v1/overview` | 30 min | |
 | `gw_daily` | continuous aggregate of `gw_data` | 15 min | local-day (Europe/Zurich) rollup |
 
@@ -41,6 +41,10 @@ docker compose up -d --build          # start TimescaleDB + collector (backfills
 docker compose logs -f collector
 ```
 
+`db/init.sql` and `db/functions.sql` are idempotent; the one-shot `migrate` service re-applies them on every
+`docker compose up -d`, so schema changes also reach an existing database. The TimescaleDB image is pinned –
+when bumping it, run `ALTER EXTENSION timescaledb UPDATE;` afterwards.
+
 Add the Grafana datasource (uid **`solar-tsdb`**): either copy `grafana/provisioning/solar-datasource.yaml`
 into Grafana's `provisioning/datasources/` and restart Grafana, or create a PostgreSQL datasource with
 host `localhost:5433`, database `solar`, user/password `grafana`/`grafana` (read-only role, DB is bound
@@ -50,7 +54,7 @@ Then upload the dashboards:
 
 ```sh
 python3 grafana/build_dashboards.py --push --url http://localhost:3000 --auth admin:admin   # or GRAFANA_URL / GRAFANA_AUTH
-python3 grafana/test_queries.py                                                             # run every panel query through Grafana
+python3 grafana/test_queries.py                                                             # run every panel query through Grafana (exit 1 on errors/empty)
 ```
 
 Pre-built JSON is also in `grafana/dashboards/` for manual import. Edit dashboards in

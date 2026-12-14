@@ -138,9 +138,17 @@ CREATE TABLE IF NOT EXISTS collector_log (
   message text
 );
 
--- Live data is high-frequency: compress after 2 days, keep 90 days
-ALTER TABLE live SET (timescaledb.compress, timescaledb.compress_segmentby = 'sm_id');
-ALTER TABLE live_device SET (timescaledb.compress, timescaledb.compress_segmentby = 'device_id');
+-- Live data is high-frequency: compress after 2 days, keep 90 days.
+-- Guarded so this file can be re-applied (the migrate service runs it on every `docker compose up`):
+-- changing compression settings fails once compressed chunks exist.
+DO $$ BEGIN
+  IF NOT (SELECT compression_enabled FROM timescaledb_information.hypertables WHERE hypertable_name = 'live') THEN
+    ALTER TABLE live SET (timescaledb.compress, timescaledb.compress_segmentby = 'sm_id');
+  END IF;
+  IF NOT (SELECT compression_enabled FROM timescaledb_information.hypertables WHERE hypertable_name = 'live_device') THEN
+    ALTER TABLE live_device SET (timescaledb.compress, timescaledb.compress_segmentby = 'device_id');
+  END IF;
+END $$;
 SELECT add_compression_policy('live', INTERVAL '2 days', if_not_exists => TRUE);
 SELECT add_compression_policy('live_device', INTERVAL '2 days', if_not_exists => TRUE);
 SELECT add_retention_policy('live', INTERVAL '90 days', if_not_exists => TRUE);

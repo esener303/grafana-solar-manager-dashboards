@@ -283,8 +283,9 @@ def job_forecast(conn):
             cur.execute("""INSERT INTO forecast (t, p_w, p_w_min, p_w_max, fetched_at) VALUES (%s,%s,%s,%s,now())
                            ON CONFLICT (t) DO UPDATE SET p_w=EXCLUDED.p_w, p_w_min=EXCLUDED.p_w_min,
                            p_w_max=EXCLUDED.p_w_max, fetched_at=now()""", vals)
-            # day-ahead snapshot: only store slots that are >= 12h in the future the first time we see them
-            if vals[0] - utcnow() >= timedelta(hours=12):
+            # day-ahead snapshot: the forecast covers ~48 h, so a slot is first seen ~48 h ahead. Only snapshot it once
+            # it is within 24 h, so the first stored value is the forecast issued ~24 h before (not ~48 h before).
+            if timedelta(hours=12) <= vals[0] - utcnow() <= timedelta(hours=24):
                 cur.execute("""INSERT INTO forecast_first (t, p_w, p_w_min, p_w_max) VALUES (%s,%s,%s,%s)
                                ON CONFLICT (t) DO NOTHING""", vals)
     log.info("forecast: %d slots", len(data))
